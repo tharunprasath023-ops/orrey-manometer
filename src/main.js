@@ -40,21 +40,25 @@ class Game {
     window.addEventListener("keydown", (e) => {
       const px = this.player.x + this.player.w * 0.5;
       const py = this.player.y + this.player.h * 0.5;
+      const quiet = e.shiftKey;
+      const valveNoise = quiet ? 55 : NOISE_LEVELS.VALVE;
+      const syncNoise = quiet ? 65 : NOISE_LEVELS.SYNC;
+
       if (e.code === "Digit1") {
         this.manometer.cycleValve(0);
-        this.soundSystem.emit(px, py, NOISE_LEVELS.VALVE, "VALVE V1");
+        this.soundSystem.emit(px, py, valveNoise, quiet ? "QUIET V1" : "VALVE V1");
       }
       if (e.code === "Digit2" || e.code === "KeyE") {
         this.manometer.cycleValve(1);
-        this.soundSystem.emit(px, py, NOISE_LEVELS.VALVE, "VALVE V2");
+        this.soundSystem.emit(px, py, valveNoise, quiet ? "QUIET V2" : "VALVE V2");
       }
       if (e.code === "Digit3") {
         this.manometer.cycleValve(2);
-        this.soundSystem.emit(px, py, NOISE_LEVELS.VALVE, "VALVE V3");
+        this.soundSystem.emit(px, py, valveNoise, quiet ? "QUIET V3" : "VALVE V3");
       }
       if (e.code === "KeyF") {
         this.renderer.environment.triggerSync(this.physics.elapsed);
-        this.soundSystem.emit(px, py, NOISE_LEVELS.SYNC, "SYNC PULSE");
+        this.soundSystem.emit(px, py, syncNoise, quiet ? "QUIET SYNC" : "SYNC PULSE");
       }
       if (e.code === "KeyR" && this.sentry.playerCaught) {
         this.sentry.playerCaught = false;
