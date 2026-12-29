@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Epicycle Manometer — Level 1: Manometer Fundamentals</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" aria-label="Epicycle Manometer Observatory Canvas"></canvas>
+
+    <header id="hud-top" class="brass-panel">
+      <div class="hud-brand">
+        <span class="brass-dot"></span>
+        <div>
+          <h1 class="game-title">EPICYCLE MANOMETER</h1>
+          <p id="level-subtitle" class="level-subtitle">LEVEL 1 — MANOMETER FUNDAMENTALS</p>
+        </div>
+      </div>
+      <div class="hud-telemetry">
+        <div class="telemetry-item">
+          <span class="label">PHASE</span>
+          <span id="phase-indicator" class="value">I · OBSERVATORY</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="label">FPS</span>
+          <span id="fps-counter" class="value">60</span>
+        </div>
+      </div>
+    </header>
+
+    <footer id="hud-bottom" class="brass-panel">
+      <div id="status-message" class="status-message">
+        Observatory initialized. Calibrating brass manometer &amp; epicycle coordinates…
+      </div>
+      <div id="coord-readout" class="coord-readout">
+        X: 0.00 · Y: 0.00
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
