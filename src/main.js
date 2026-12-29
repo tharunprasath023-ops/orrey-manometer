@@ -101,13 +101,14 @@ class Game {
       this.renderer.environment.isRetrograde,
       this.renderer.environment.sync.boostTimer > 0
     );
+    this.obstacles.update(dt, this.manometer, this.renderer.environment.isRetrograde);
     if (this.manometer.isBalanced && this.ui.statusEl) {
-      this.ui.statusEl.textContent = "Level 1 Complete! Pressure balanced between Tank A and Tank B.";
+      this.ui.statusEl.textContent = "Level Complete! Pressure balanced across all tanks.";
     }
-    const colliders = this.renderer.environment.getColliders(
-      this.renderer.width,
-      this.renderer.height
-    );
+    const colliders = [
+      ...this.renderer.environment.getColliders(this.renderer.width, this.renderer.height),
+      ...this.obstacles.getColliders(this.renderer.width, this.renderer.height),
+    ];
     const safeZones = this.renderer.environment.getSafeZones(
       this.renderer.width,
       this.renderer.height
