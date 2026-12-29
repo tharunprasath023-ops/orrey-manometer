@@ -110,9 +110,10 @@ export class Environment {
       // Left & right observatory walls
       { x: 0, y: 0, w: wallW, h: floorY, type: "wall" },
       { x: width - wallW, y: 0, w: wallW, h: floorY, type: "wall" },
-      // Elevated brass platforms
+      // Elevated brass platforms + upper catwalk alternative route
       { x: width * 0.22, y: height * 0.68, w: width * 0.16, h: 12, type: "platform" },
       { x: width * 0.62, y: height * 0.68, w: width * 0.16, h: 12, type: "platform" },
+      { x: width * 0.36, y: height * 0.54, w: width * 0.28, h: 10, type: "platform" },
       // Obstacles: left & right pressure tanks + central pedestal
       { x: width * 0.11 - 22, y: floorY - 110, w: 44, h: 110, type: "obstacle" },
       { x: width * 0.89 - 22, y: floorY - 110, w: 44, h: 110, type: "obstacle" },
@@ -602,6 +603,7 @@ export class Environment {
     const platforms = [
       { x: width * 0.22, y: height * 0.68, w: width * 0.16, h: 12 },
       { x: width * 0.62, y: height * 0.68, w: width * 0.16, h: 12 },
+      { x: width * 0.36, y: height * 0.54, w: width * 0.28, h: 10 },
     ];
 
     for (const p of platforms) {
