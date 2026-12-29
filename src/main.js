@@ -3,6 +3,10 @@ import { Controls } from "./controls.js";
 import { PhysicsEngine } from "./physics.js";
 import { LevelManager } from "./levelManager.js";
 import { UIManager } from "./ui.js";
+import { Player } from "./player.js";
+import { ManometerSystem } from "./manometerSystem.js";
+import { Sentry } from "./enemy.js";
+import { SoundSystem, NOISE_LEVELS } from "./soundSystem.js";
 
 /**
  * Main game initialization and requestAnimationFrame loop.
@@ -15,6 +19,10 @@ class Game {
     this.physics = new PhysicsEngine();
     this.levels = new LevelManager();
     this.ui = new UIManager();
+    this.player = new Player(260, 200);
+    this.manometer = new ManometerSystem();
+    this.sentry = new Sentry([0.24, 0.76]);
+    this.soundSystem = new SoundSystem();
 
     this.lastTime = performance.now();
     this.fpsFrames = 0;
@@ -26,8 +34,40 @@ class Game {
     this.renderer.resize();
     window.addEventListener("resize", () => this.renderer.resize());
 
-    const level = this.levels.loadLevel(0);
+    const level = this.levels.loadLevel(2);
     this.ui.setLevelInfo(level);
+
+    window.addEventListener("keydown", (e) => {
+      const px = this.player.x + this.player.w * 0.5;
+      const py = this.player.y + this.player.h * 0.5;
+      if (e.code === "Digit1") {
+        this.manometer.cycleValve(0);
+        this.soundSystem.emit(px, py, NOISE_LEVELS.VALVE, "VALVE V1");
+      }
+      if (e.code === "Digit2" || e.code === "KeyE") {
+        this.manometer.cycleValve(1);
+        this.soundSystem.emit(px, py, NOISE_LEVELS.VALVE, "VALVE V2");
+      }
+      if (e.code === "Digit3") {
+        this.manometer.cycleValve(2);
+        this.soundSystem.emit(px, py, NOISE_LEVELS.VALVE, "VALVE V3");
+      }
+      if (e.code === "KeyF") {
+        this.renderer.environment.triggerSync(this.physics.elapsed);
+        this.soundSystem.emit(px, py, NOISE_LEVELS.SYNC, "SYNC PULSE");
+      }
+      if (e.code === "KeyR" && this.sentry.playerCaught) {
+        this.sentry.playerCaught = false;
+        this.sentry.awareness = 0;
+        this.sentry.alertState = "PATROL";
+        this.sentry.investigateX = null;
+        this.player.x = 260;
+        this.player.y = 200;
+      }
+      if ((e.code === "KeyW" || e.code === "ArrowUp" || e.code === "Space") && this.player.onGround) {
+        this.soundSystem.emit(px, this.player.y + this.player.h, NOISE_LEVELS.JUMP, "JUMP");
+      }
+    });
 
     requestAnimationFrame((ts) => this.#loop(ts));
   }
@@ -38,7 +78,42 @@ class Game {
     this.lastTime = timestamp;
 
     this.physics.step(dt);
-    this.renderer.render({ elapsed: this.physics.elapsed });
+    this.renderer.environment.update(dt);
+    this.manometer.update(
+      dt,
+      this.renderer.environment.isRetrograde,
+      this.renderer.environment.sync.boostTimer > 0
+    );
+    if (this.manometer.isBalanced && this.ui.statusEl) {
+      this.ui.statusEl.textContent = "Level 1 Complete! Pressure balanced between Tank A and Tank B.";
+    }
+    const colliders = this.renderer.environment.getColliders(
+      this.renderer.width,
+      this.renderer.height
+    );
+    const safeZones = this.renderer.environment.getSafeZones(
+      this.renderer.width,
+      this.renderer.height
+    );
+    if (!this.sentry.playerCaught) {
+      this.player.update(dt, this.controls, colliders);
+      this.soundSystem.update(dt, this.player);
+      this.sentry.update(
+        dt,
+        this.renderer.width,
+        colliders,
+        this.player,
+        this.soundSystem.waves,
+        safeZones
+      );
+    }
+    this.renderer.render({
+      elapsed: this.physics.elapsed,
+      player: this.player,
+      manometer: this.manometer,
+      sentry: this.sentry,
+      soundSystem: this.soundSystem,
+    });
 
     this.fpsFrames += 1;
     this.fpsTimer += rawDt;

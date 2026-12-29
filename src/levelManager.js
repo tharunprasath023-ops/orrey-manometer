@@ -5,8 +5,20 @@ export const LEVELS = [
   {
     id: 1,
     title: "LEVEL 1 — MANOMETER FUNDAMENTALS",
-    phase: "I · OBSERVATORY",
-    description: "Calibrate the brass U-tube manometer and epicycle reference frame.",
+    phase: "V · TUTORIAL",
+    description: "Tutorial: Press [E] to open the valve and balance Tank A & Tank B.",
+  },
+  {
+    id: 2,
+    title: "LEVEL 2 — ADVANCED VALVE SYSTEM",
+    phase: "X · LEVEL 2",
+    description: "Observatory II: Balance all 3 interconnected tanks (A, C, B) using [1-3] valves & [F] sync.",
+  },
+  {
+    id: 3,
+    title: "LEVEL 3 — SILENT OBSERVATORY",
+    phase: "XIII · STEALTH AI",
+    description: "Hide in green SAFE ZONES! If the sentry spots you, press [R] to retry.",
   },
 ];
 

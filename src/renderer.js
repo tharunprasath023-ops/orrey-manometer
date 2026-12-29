@@ -1,3 +1,5 @@
+import { Environment } from "./environment.js";
+
 /**
  * Coordinate system & Brass Celestial Observatory renderer.
  * World space is centered at (0, 0) with +X right and +Y up.
@@ -11,7 +13,7 @@ export class Renderer {
     this.height = 0;
     this.dpr = 1;
     this.unitScale = 100; // pixels per 1.0 world unit
-    this.stars = this.#generateStarfield(140);
+    this.environment = new Environment();
   }
 
   resize() {
@@ -46,91 +48,26 @@ export class Renderer {
     ctx.save();
     ctx.scale(dpr, dpr);
 
-    this.#drawCelestialBackground(ctx, width, height, state.elapsed);
-    this.#drawAstrolabeRings(ctx, width, height, state.elapsed);
+    this.environment.render(ctx, width, height, state.elapsed);
+    if (state.manometer) {
+      state.manometer.render(ctx, width, height, state.elapsed);
+      if (state.manometer.isBalanced) {
+        this.#drawVictoryBanner(ctx, width, height, state.manometer.tanks[0].pressure);
+      }
+    }
+    if (state.soundSystem) {
+      state.soundSystem.render(ctx);
+    }
+    if (state.sentry) {
+      state.sentry.render(ctx);
+      if (state.sentry.playerCaught) {
+        this.#drawFailureBanner(ctx, width, height);
+      }
+    }
+    if (state.player) {
+      state.player.render(ctx);
+    }
     this.#drawCoordinateAxes(ctx, width, height);
-
-    ctx.restore();
-  }
-
-  #generateStarfield(count) {
-    const stars = [];
-    for (let i = 0; i < count; i++) {
-      stars.push({
-        nx: Math.random(),
-        ny: Math.random(),
-        radius: 0.5 + Math.random() * 1.4,
-        alpha: 0.2 + Math.random() * 0.65,
-        twinkleSpeed: 0.6 + Math.random() * 1.8,
-        phase: Math.random() * Math.PI * 2,
-      });
-    }
-    return stars;
-  }
-
-  #drawCelestialBackground(ctx, width, height, elapsed) {
-    const grad = ctx.createRadialGradient(
-      width * 0.5,
-      height * 0.45,
-      20,
-      width * 0.5,
-      height * 0.5,
-      Math.max(width, height) * 0.75
-    );
-    grad.addColorStop(0, "#151c2e");
-    grad.addColorStop(0.55, "#0d1220");
-    grad.addColorStop(1, "#070910");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, width, height);
-
-    for (const s of this.stars) {
-      const twinkle = 0.65 + 0.35 * Math.sin(elapsed * s.twinkleSpeed + s.phase);
-      ctx.fillStyle = `rgba(242, 234, 215, ${s.alpha * twinkle})`;
-      ctx.beginPath();
-      ctx.arc(s.nx * width, s.ny * height, s.radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  #drawAstrolabeRings(ctx, width, height, elapsed) {
-    const cx = width * 0.5;
-    const cy = height * 0.5;
-    const baseR = Math.min(width, height) * 0.36;
-
-    ctx.save();
-    ctx.translate(cx, cy);
-
-    // Outer burnished brass ring
-    ctx.strokeStyle = "rgba(197, 155, 72, 0.28)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 0, baseR, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Inner epicycle ring
-    ctx.strokeStyle = "rgba(231, 198, 126, 0.16)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(0, 0, baseR * 0.68, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Rotating degree ticks
-    ctx.save();
-    ctx.rotate(elapsed * 0.03);
-    for (let deg = 0; deg < 360; deg += 5) {
-      const rad = (deg * Math.PI) / 180;
-      const isMajor = deg % 30 === 0;
-      const inner = baseR - (isMajor ? 12 : 5);
-      ctx.strokeStyle = isMajor
-        ? "rgba(231, 198, 126, 0.42)"
-        : "rgba(197, 155, 72, 0.18)";
-      ctx.lineWidth = isMajor ? 1.5 : 1;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(rad) * inner, Math.sin(rad) * inner);
-      ctx.lineTo(Math.cos(rad) * baseR, Math.sin(rad) * baseR);
-      ctx.stroke();
-    }
-    ctx.restore();
 
     ctx.restore();
   }
@@ -140,7 +77,7 @@ export class Renderer {
     const cy = height * 0.5;
 
     ctx.save();
-    ctx.strokeStyle = "rgba(197, 155, 72, 0.12)";
+    ctx.strokeStyle = "rgba(197, 155, 72, 0.10)";
     ctx.lineWidth = 1;
     ctx.setLineDash([4, 6]);
 
@@ -151,6 +88,58 @@ export class Renderer {
     ctx.lineTo(cx, height);
     ctx.stroke();
 
+    ctx.restore();
+  }
+
+  #drawVictoryBanner(ctx, width, height, balancedPressure) {
+    const w = 360;
+    const h = 64;
+    const x = width * 0.5 - w * 0.5;
+    const y = height * 0.16;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(13, 18, 30, 0.9)";
+    ctx.strokeStyle = "#e7c67e";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#e7c67e";
+    ctx.font = "bold 14px Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillText("LEVEL 1 COMPLETE — PRESSURE BALANCED", width * 0.5, y + 26);
+
+    ctx.fillStyle = "#f2ead7";
+    ctx.font = "12px monospace";
+    ctx.fillText(`Equilibrium reached at ${balancedPressure.toFixed(1)} kPa`, width * 0.5, y + 46);
+    ctx.restore();
+  }
+
+  #drawFailureBanner(ctx, width, height) {
+    const w = 380;
+    const h = 64;
+    const x = width * 0.5 - w * 0.5;
+    const y = height * 0.28;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(30, 10, 12, 0.92)";
+    ctx.strokeStyle = "#ef4444";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#fca5a5";
+    ctx.font = "bold 14px Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillText("DETECTED BY SENTRY!", width * 0.5, y + 26);
+
+    ctx.fillStyle = "#f2ead7";
+    ctx.font = "12px monospace";
+    ctx.fillText("Press [R] to retry from Safe Zone", width * 0.5, y + 46);
     ctx.restore();
   }
 }
