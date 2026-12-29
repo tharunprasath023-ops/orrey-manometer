@@ -17,14 +17,28 @@ export const LEVELS = [
   {
     id: 3,
     title: "LEVEL 3 — SILENT OBSERVATORY",
-    phase: "XIV · STEALTH PUZZLES",
-    description: "Hold [Shift] for quiet valve/sync ops, use the upper catwalk, and balance all 3 tanks undetected!",
+    phase: "XV · SILENT OBSERVATORY",
+    description: "Final Objective: Evade both sentries, use [Shift]+valves & [F] sync, and balance all 3 tanks!",
+  },
+  {
+    id: 4,
+    title: "LEVEL 4 — ADVANCED PRESSURE NETWORK",
+    phase: "XX · PRESSURE NETWORK",
+    description: "Stage 1: Open Tank C >= 85 kPa to unlock the brass door. Stage 2: Balance all 4 tanks to 95 kPa!",
+  },
+  {
+    id: 5,
+    title: "LEVEL 5 — THE GRAND ORRERY",
+    phase: "XXII · MASTER CHALLENGE",
+    description: "Master Challenge: Synchronize planetary arms [F], manage 4 pressure zones, and balance the Grand Orrery!",
   },
 ];
 
 export class LevelManager {
   constructor() {
     this.currentIndex = 0;
+    this.stage = 1;
+    this.checkpointReached = false;
   }
 
   get currentLevel() {
