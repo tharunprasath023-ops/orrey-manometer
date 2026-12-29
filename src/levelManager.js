@@ -17,8 +17,8 @@ export const LEVELS = [
   {
     id: 3,
     title: "LEVEL 3 — SILENT OBSERVATORY",
-    phase: "XIII · STEALTH AI",
-    description: "Hide in green SAFE ZONES! If the sentry spots you, press [R] to retry.",
+    phase: "XIV · STEALTH PUZZLES",
+    description: "Hold [Shift] for quiet valve/sync ops, use the upper catwalk, and balance all 3 tanks undetected!",
   },
 ];
 
