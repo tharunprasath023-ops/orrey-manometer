@@ -11,14 +11,22 @@ import { PHYSICS_CONSTANTS } from "./physics.js";
 export class ManometerSystem {
   constructor() {
     this.tanks = [
-      { id: "LEFT", label: "TANK A", pressure: 150, targetMin: 40, warningLimit: 135, maxLimit: 160, nx: 0.11 },
-      { id: "CENTER", label: "TANK C", pressure: 90, targetMin: 40, warningLimit: 135, maxLimit: 160, nx: 0.50 },
-      { id: "RIGHT", label: "TANK B", pressure: 60, targetMin: 40, warningLimit: 135, maxLimit: 160, nx: 0.89 },
+      { id: "T1", label: "TANK A", pressure: 150, capacity: 180, target: 95, warningLimit: 140, maxLimit: 180, nx: 0.11 },
+      { id: "T2", label: "TANK B", pressure: 110, capacity: 150, target: 95, warningLimit: 125, maxLimit: 150, nx: 0.37 },
+      { id: "T3", label: "TANK C", pressure: 70, capacity: 160, target: 95, warningLimit: 130, maxLimit: 160, nx: 0.63 },
+      { id: "T4", label: "TANK D", pressure: 50, capacity: 140, target: 95, warningLimit: 115, maxLimit: 140, nx: 0.89 },
+    ];
+    this.pipes = [
+      { from: 0, to: 1, valveIdx: 0, resistance: 1.0, flowDir: 0 },
+      { from: 1, to: 2, valveIdx: 1, resistance: 1.2, flowDir: 0 },
+      { from: 2, to: 3, valveIdx: 2, resistance: 0.9, flowDir: 0 },
+      { from: 0, to: 3, valveIdx: 3, resistance: 1.5, flowDir: 0 },
     ];
     this.valves = [
-      { id: 1, label: "V1", state: "CLOSED", angle: 0, targetAngle: 0, nx: 0.305 },
+      { id: 1, label: "V1", state: "OPEN", angle: Math.PI, targetAngle: Math.PI, nx: 0.24 },
       { id: 2, label: "V2", state: "PARTIAL", angle: Math.PI * 0.5, targetAngle: Math.PI * 0.5, nx: 0.50 },
-      { id: 3, label: "V3", state: "OPEN", angle: Math.PI, targetAngle: Math.PI, nx: 0.695 },
+      { id: 3, label: "V3", state: "CLOSED", angle: 0, targetAngle: 0, nx: 0.76 },
+      { id: 4, label: "V4", state: "CLOSED", angle: 0, targetAngle: 0, nx: 0.50 },
     ];
     this.transferRate = 0.55; // equalization rate constant
     this.flowPhase = 0;
@@ -42,7 +50,6 @@ export class ManometerSystem {
   }
 
   update(dt, retrogradeActive = false, syncBoost = false) {
-    const [left, center, right] = this.tanks;
     const map = { CLOSED: 0, PARTIAL: 0.5, OPEN: 1 };
     const retroBoost = (retrogradeActive ? 1.5 : 1.0) * (syncBoost ? 2.0 : 1.0);
 
@@ -51,44 +58,36 @@ export class ManometerSystem {
       v.angle += (v.targetAngle - v.angle) * Math.min(1, dt * 8);
     }
 
-    // V1 connects Tank A <-> Tank C
-    const f1 = map[this.valves[0].state] ?? 0;
-    if (f1 > 0) {
-      const t1 = (left.pressure - center.pressure) * this.transferRate * f1 * dt;
-      left.pressure -= t1;
-      center.pressure += t1;
+    // Multi-tank pressure distribution with pipe resistance & flow direction
+    let totalDiff = 0;
+    for (const p of this.pipes) {
+      const tA = this.tanks[p.from];
+      const tB = this.tanks[p.to];
+      const f = map[this.valves[p.valveIdx]?.state] ?? 0;
+      const diff = tA.pressure - tB.pressure;
+      totalDiff += Math.abs(diff);
+      if (f > 0 && Math.abs(diff) > 0.05) {
+        const rate = (this.transferRate * retroBoost * f) / p.resistance;
+        const transfer = diff * rate * dt;
+        tA.pressure -= transfer;
+        tB.pressure += transfer;
+        p.flowDir = Math.sign(diff);
+      } else {
+        p.flowDir = 0;
+      }
     }
 
-    // V3 connects Tank C <-> Tank B
-    const f3 = map[this.valves[2].state] ?? 0;
-    if (f3 > 0) {
-      const t3 = (center.pressure - right.pressure) * this.transferRate * f3 * dt;
-      center.pressure -= t3;
-      right.pressure += t3;
-    }
-
-    // V2 acts as direct bypass between Tank A <-> Tank B (boosted during retrograde)
-    const f2 = map[this.valves[1].state] ?? 0;
-    if (f2 > 0) {
-      const t2 = (left.pressure - right.pressure) * (this.transferRate * 0.6 * retroBoost) * f2 * dt;
-      left.pressure -= t2;
-      right.pressure += t2;
-    }
-
-    const totalDiff = Math.abs(left.pressure - right.pressure) + Math.abs(center.pressure - right.pressure);
     if (this.effectiveFlowFactor > 0) {
-      this.flowPhase += Math.min(totalDiff * 0.05, 4) * dt;
+      this.flowPhase += Math.min(totalDiff * 0.04, 4) * dt;
     }
 
-    // Clamp to physical bounds
+    // Clamp to individual tank capacity bounds
     for (const t of this.tanks) {
-      t.pressure = Math.max(0, Math.min(t.maxLimit, t.pressure));
+      t.pressure = Math.max(0, Math.min(t.capacity, t.pressure));
     }
 
-    // Puzzle victory: all 3 tanks balanced within 1.5 kPa of each other (100.0 kPa)
-    this.isBalanced =
-      Math.abs(left.pressure - center.pressure) <= 1.5 &&
-      Math.abs(center.pressure - right.pressure) <= 1.5;
+    // Simultaneous pressure objectives: all tanks within 3.0 kPa of their target
+    this.isBalanced = this.tanks.every((t) => Math.abs(t.pressure - t.target) <= 3.0);
   }
 
   render(ctx, width, height, elapsed) {
