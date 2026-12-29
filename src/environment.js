@@ -173,34 +173,6 @@ export class Environment {
       ctx.ellipse(cx, cy, domeR * (0.25 + Math.abs(i) * 0.22), domeR, 0, Math.PI, 0);
       ctx.stroke();
     }
-    // Activation Zone on deferent ring
-    const inZone = this.isArmInSyncZone(elapsed);
-    ctx.strokeStyle = inZone ? "rgba(74, 222, 128, 0.85)" : "rgba(92, 200, 255, 0.45)";
-    ctx.lineWidth = inZone ? 6 : 4;
-    ctx.beginPath();
-    ctx.arc(
-      0,
-      0,
-      baseR * 0.82,
-      this.sync.zoneCenter - this.sync.zoneHalfWidth,
-      this.sync.zoneCenter + this.sync.zoneHalfWidth
-    );
-    ctx.stroke();
-
-    if (inZone) {
-      ctx.fillStyle = "#4ade80";
-      ctx.font = "bold 10px monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("SYNC READY [F]", 0, -baseR * 0.92);
-    }
-
-    if (this.sync.feedbackTimer > 0) {
-      ctx.fillStyle = this.sync.feedbackColor;
-      ctx.font = "bold 11px monospace";
-      ctx.textAlign = "center";
-      ctx.fillText(this.sync.feedbackText, 0, baseR * 1.48);
-    }
-
     ctx.restore();
   }
 
@@ -395,34 +367,6 @@ export class Environment {
     ctx.fill();
     ctx.stroke();
 
-    // Activation Zone on deferent ring
-    const inZone = this.isArmInSyncZone(elapsed);
-    ctx.strokeStyle = inZone ? "rgba(74, 222, 128, 0.85)" : "rgba(92, 200, 255, 0.45)";
-    ctx.lineWidth = inZone ? 6 : 4;
-    ctx.beginPath();
-    ctx.arc(
-      0,
-      0,
-      baseR * 0.82,
-      this.sync.zoneCenter - this.sync.zoneHalfWidth,
-      this.sync.zoneCenter + this.sync.zoneHalfWidth
-    );
-    ctx.stroke();
-
-    if (inZone) {
-      ctx.fillStyle = "#4ade80";
-      ctx.font = "bold 10px monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("SYNC READY [F]", 0, -baseR * 0.92);
-    }
-
-    if (this.sync.feedbackTimer > 0) {
-      ctx.fillStyle = this.sync.feedbackColor;
-      ctx.font = "bold 11px monospace";
-      ctx.textAlign = "center";
-      ctx.fillText(this.sync.feedbackText, 0, baseR * 1.48);
-    }
-
     ctx.restore();
   }
 
@@ -454,34 +398,6 @@ export class Environment {
     ctx.fillStyle = vGradL;
     ctx.fillRect(width * 0.06 - 7, pipeY, 14, floorY - pipeY);
     ctx.fillRect(width * 0.94 - 7, pipeY, 14, floorY - pipeY);
-    // Activation Zone on deferent ring
-    const inZone = this.isArmInSyncZone(elapsed);
-    ctx.strokeStyle = inZone ? "rgba(74, 222, 128, 0.85)" : "rgba(92, 200, 255, 0.45)";
-    ctx.lineWidth = inZone ? 6 : 4;
-    ctx.beginPath();
-    ctx.arc(
-      0,
-      0,
-      baseR * 0.82,
-      this.sync.zoneCenter - this.sync.zoneHalfWidth,
-      this.sync.zoneCenter + this.sync.zoneHalfWidth
-    );
-    ctx.stroke();
-
-    if (inZone) {
-      ctx.fillStyle = "#4ade80";
-      ctx.font = "bold 10px monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("SYNC READY [F]", 0, -baseR * 0.92);
-    }
-
-    if (this.sync.feedbackTimer > 0) {
-      ctx.fillStyle = this.sync.feedbackColor;
-      ctx.font = "bold 11px monospace";
-      ctx.textAlign = "center";
-      ctx.fillText(this.sync.feedbackText, 0, baseR * 1.48);
-    }
-
     ctx.restore();
   }
 
@@ -543,34 +459,6 @@ export class Environment {
     ctx.moveTo(cx, y - 14);
     ctx.lineTo(cx + Math.cos(needleAngle) * 8, y - 14 + Math.sin(needleAngle) * 8);
     ctx.stroke();
-
-    // Activation Zone on deferent ring
-    const inZone = this.isArmInSyncZone(elapsed);
-    ctx.strokeStyle = inZone ? "rgba(74, 222, 128, 0.85)" : "rgba(92, 200, 255, 0.45)";
-    ctx.lineWidth = inZone ? 6 : 4;
-    ctx.beginPath();
-    ctx.arc(
-      0,
-      0,
-      baseR * 0.82,
-      this.sync.zoneCenter - this.sync.zoneHalfWidth,
-      this.sync.zoneCenter + this.sync.zoneHalfWidth
-    );
-    ctx.stroke();
-
-    if (inZone) {
-      ctx.fillStyle = "#4ade80";
-      ctx.font = "bold 10px monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("SYNC READY [F]", 0, -baseR * 0.92);
-    }
-
-    if (this.sync.feedbackTimer > 0) {
-      ctx.fillStyle = this.sync.feedbackColor;
-      ctx.font = "bold 11px monospace";
-      ctx.textAlign = "center";
-      ctx.fillText(this.sync.feedbackText, 0, baseR * 1.48);
-    }
 
     ctx.restore();
   }
@@ -669,63 +557,7 @@ export class Environment {
     ctx.moveTo(0, -12);
     ctx.lineTo(0, 12);
     ctx.stroke();
-    // Activation Zone on deferent ring
-    const inZone = this.isArmInSyncZone(elapsed);
-    ctx.strokeStyle = inZone ? "rgba(74, 222, 128, 0.85)" : "rgba(92, 200, 255, 0.45)";
-    ctx.lineWidth = inZone ? 6 : 4;
-    ctx.beginPath();
-    ctx.arc(
-      0,
-      0,
-      baseR * 0.82,
-      this.sync.zoneCenter - this.sync.zoneHalfWidth,
-      this.sync.zoneCenter + this.sync.zoneHalfWidth
-    );
-    ctx.stroke();
-
-    if (inZone) {
-      ctx.fillStyle = "#4ade80";
-      ctx.font = "bold 10px monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("SYNC READY [F]", 0, -baseR * 0.92);
-    }
-
-    if (this.sync.feedbackTimer > 0) {
-      ctx.fillStyle = this.sync.feedbackColor;
-      ctx.font = "bold 11px monospace";
-      ctx.textAlign = "center";
-      ctx.fillText(this.sync.feedbackText, 0, baseR * 1.48);
-    }
-
     ctx.restore();
-
-    // Activation Zone on deferent ring
-    const inZone = this.isArmInSyncZone(elapsed);
-    ctx.strokeStyle = inZone ? "rgba(74, 222, 128, 0.85)" : "rgba(92, 200, 255, 0.45)";
-    ctx.lineWidth = inZone ? 6 : 4;
-    ctx.beginPath();
-    ctx.arc(
-      0,
-      0,
-      baseR * 0.82,
-      this.sync.zoneCenter - this.sync.zoneHalfWidth,
-      this.sync.zoneCenter + this.sync.zoneHalfWidth
-    );
-    ctx.stroke();
-
-    if (inZone) {
-      ctx.fillStyle = "#4ade80";
-      ctx.font = "bold 10px monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("SYNC READY [F]", 0, -baseR * 0.92);
-    }
-
-    if (this.sync.feedbackTimer > 0) {
-      ctx.fillStyle = this.sync.feedbackColor;
-      ctx.font = "bold 11px monospace";
-      ctx.textAlign = "center";
-      ctx.fillText(this.sync.feedbackText, 0, baseR * 1.48);
-    }
 
     ctx.restore();
   }
