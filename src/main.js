@@ -21,7 +21,12 @@ class Game {
     this.ui = new UIManager();
     this.player = new Player(260, 200);
     this.manometer = new ManometerSystem();
-    this.sentry = new Sentry([0.24, 0.76]);
+    this.sentries = [
+      new Sentry([0.18, 0.56]),
+      new Sentry([0.44, 0.82]),
+    ];
+    this.sentries[1].x = 650;
+    this.sentries[1].speed = 110;
     this.soundSystem = new SoundSystem();
 
     this.lastTime = performance.now();
@@ -56,15 +61,21 @@ class Game {
         this.manometer.cycleValve(2);
         this.soundSystem.emit(px, py, valveNoise, quiet ? "QUIET V3" : "VALVE V3");
       }
+      if (e.code === "Digit4") {
+        this.manometer.cycleValve(3);
+        this.soundSystem.emit(px, py, valveNoise, quiet ? "QUIET V4" : "VALVE V4");
+      }
       if (e.code === "KeyF") {
         this.renderer.environment.triggerSync(this.physics.elapsed);
         this.soundSystem.emit(px, py, syncNoise, quiet ? "QUIET SYNC" : "SYNC PULSE");
       }
-      if (e.code === "KeyR" && this.sentry.playerCaught) {
-        this.sentry.playerCaught = false;
-        this.sentry.awareness = 0;
-        this.sentry.alertState = "PATROL";
-        this.sentry.investigateX = null;
+      if (e.code === "KeyR" && this.sentries.some((s) => s.playerCaught)) {
+        for (const s of this.sentries) {
+          s.playerCaught = false;
+          s.awareness = 0;
+          s.alertState = "PATROL";
+          s.investigateX = null;
+        }
         this.player.x = 260;
         this.player.y = 200;
       }
@@ -99,23 +110,26 @@ class Game {
       this.renderer.width,
       this.renderer.height
     );
-    if (!this.sentry.playerCaught) {
+    const anyCaught = this.sentries.some((s) => s.playerCaught);
+    if (!anyCaught) {
       this.player.update(dt, this.controls, colliders);
       this.soundSystem.update(dt, this.player);
-      this.sentry.update(
-        dt,
-        this.renderer.width,
-        colliders,
-        this.player,
-        this.soundSystem.waves,
-        safeZones
-      );
+      for (const s of this.sentries) {
+        s.update(
+          dt,
+          this.renderer.width,
+          colliders,
+          this.player,
+          this.soundSystem.waves,
+          safeZones
+        );
+      }
     }
     this.renderer.render({
       elapsed: this.physics.elapsed,
       player: this.player,
       manometer: this.manometer,
-      sentry: this.sentry,
+      sentries: this.sentries,
       soundSystem: this.soundSystem,
     });
 
