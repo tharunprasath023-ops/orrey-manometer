@@ -23,10 +23,8 @@ class Game {
     this.player = new Player(260, 200);
     this.manometer = new ManometerSystem();
     this.sentries = [
-      new Sentry([0.18, 0.56]),
-      new Sentry([0.44, 0.82]),
+      new Sentry([0.24, 0.76]),
     ];
-    this.sentries[1].x = 650;
     this.soundSystem = new SoundSystem();
     this.obstacles = new ObstacleSystem();
 
@@ -70,6 +68,11 @@ class Game {
         this.renderer.environment.triggerSync(this.physics.elapsed);
         this.soundSystem.emit(px, py, syncNoise, quiet ? "QUIET SYNC" : "SYNC PULSE");
       }
+      if (e.code === "KeyN") {
+        const nextIdx = (this.levels.currentIndex + 1) % 5;
+        const nextLevel = this.levels.loadLevel(nextIdx);
+        this.ui.setLevelInfo(nextLevel);
+      }
       if (e.code === "KeyR" && this.sentries.some((s) => s.playerCaught)) {
         for (const s of this.sentries) {
           s.playerCaught = false;
@@ -102,7 +105,7 @@ class Game {
     );
     this.obstacles.update(dt, this.manometer, this.renderer.environment.isRetrograde);
     if (this.manometer.isBalanced && this.ui.statusEl) {
-      this.ui.statusEl.textContent = "Level Complete! Pressure balanced across all tanks.";
+      this.ui.statusEl.textContent = "Level Complete! Press [N] to go to the Next Level.";
     }
     const colliders = [
       ...this.renderer.environment.getColliders(this.renderer.width, this.renderer.height),
