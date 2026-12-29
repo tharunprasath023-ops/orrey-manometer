@@ -86,8 +86,8 @@ export class ManometerSystem {
       t.pressure = Math.max(0, Math.min(t.capacity, t.pressure));
     }
 
-    // Simultaneous pressure objectives: all tanks within 3.0 kPa of their target
-    this.isBalanced = this.tanks.every((t) => Math.abs(t.pressure - t.target) <= 3.0);
+    // Simultaneous pressure objectives: all tanks within 5.0 kPa of their target
+    this.isBalanced = this.tanks.every((t) => Math.abs(t.pressure - t.target) <= 5.0);
   }
 
   render(ctx, width, height, elapsed) {

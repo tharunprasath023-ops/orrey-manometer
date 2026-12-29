@@ -13,7 +13,7 @@ export class Sentry {
     this.y = 200;
     this.vx = 0;
     this.vy = 0;
-    this.speed = 95;
+    this.speed = 70;
     this.gravity = 1100;
     this.waypoints = waypoints; // normalized X positions
     this.targetIdx = 1;
@@ -23,7 +23,7 @@ export class Sentry {
     this.state = "walk"; // "walk" | "idle"
     this.awareness = 0; // 0..1
     this.alertState = "PATROL"; // "PATROL" | "SUSPICIOUS" | "SEARCHING" | "ALERT"
-    this.hearingRadius = 220;
+    this.hearingRadius = 140;
     this.heardSoundTimer = 0;
     this.investigateX = null;
     this.searchTimer = 0;
@@ -105,12 +105,12 @@ export class Sentry {
 
       const dist = Math.hypot(px - sx, py - sy);
       const inFront = (px - sx) * this.facing > -10;
-      const detected = !inSafeZone && inFront && dist < 190 && Math.abs(py - sy) < 60;
+      const detected = !inSafeZone && inFront && dist < 130 && Math.abs(py - sy) < 60;
 
       if (detected) {
-        this.awareness = Math.min(1, this.awareness + dt * 0.95);
+        this.awareness = Math.min(1, this.awareness + dt * 0.5);
       } else {
-        this.awareness = Math.max(0, this.awareness - dt * 0.45);
+        this.awareness = Math.max(0, this.awareness - dt * 0.65);
       }
 
       if (this.awareness >= 1.0) {
