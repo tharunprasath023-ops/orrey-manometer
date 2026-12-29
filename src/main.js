@@ -22,7 +22,11 @@ class Game {
     this.ui = new UIManager();
     this.player = new Player(260, 200);
     this.manometer = new ManometerSystem();
-    this.sentries = [];
+    this.sentries = [
+      new Sentry([0.18, 0.56]),
+      new Sentry([0.44, 0.82]),
+    ];
+    this.sentries[1].x = 650;
     this.soundSystem = new SoundSystem();
     this.obstacles = new ObstacleSystem();
 
