@@ -55,12 +55,17 @@ export class Renderer {
         this.#drawVictoryBanner(ctx, width, height, state.manometer.tanks[0].pressure);
       }
     }
+    if (state.obstacles) {
+      state.obstacles.render(ctx, width, height);
+    }
     if (state.soundSystem) {
       state.soundSystem.render(ctx);
     }
-    if (state.sentry) {
-      state.sentry.render(ctx);
-      if (state.sentry.playerCaught) {
+    if (state.sentries) {
+      for (const s of state.sentries) {
+        s.render(ctx);
+      }
+      if (state.sentries.some((s) => s.playerCaught)) {
         this.#drawFailureBanner(ctx, width, height);
       }
     }

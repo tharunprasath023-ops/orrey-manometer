@@ -7,6 +7,7 @@ import { Player } from "./player.js";
 import { ManometerSystem } from "./manometerSystem.js";
 import { Sentry } from "./enemy.js";
 import { SoundSystem, NOISE_LEVELS } from "./soundSystem.js";
+import { ObstacleSystem } from "./obstacles.js";
 
 /**
  * Main game initialization and requestAnimationFrame loop.
@@ -28,6 +29,7 @@ class Game {
     this.sentries[1].x = 650;
     this.sentries[1].speed = 110;
     this.soundSystem = new SoundSystem();
+    this.obstacles = new ObstacleSystem();
 
     this.lastTime = performance.now();
     this.fpsFrames = 0;
@@ -131,6 +133,7 @@ class Game {
       manometer: this.manometer,
       sentries: this.sentries,
       soundSystem: this.soundSystem,
+      obstacles: this.obstacles,
     });
 
     this.fpsFrames += 1;
