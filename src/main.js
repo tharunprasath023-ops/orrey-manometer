@@ -41,7 +41,7 @@ class Game {
     this.renderer.resize();
     window.addEventListener("resize", () => this.renderer.resize());
 
-    const level = this.levels.loadLevel(3);
+    const level = this.levels.loadLevel(4);
     this.ui.setLevelInfo(level);
 
     window.addEventListener("keydown", (e) => {
